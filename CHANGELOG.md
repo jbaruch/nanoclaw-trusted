@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.137 — 2026-11-30
+
+- Keep trusted tool contracts with their owning skills (#140)
+
 ## 0.1.136 — 2026-11-30
 
 - chore(deps-dev): bump ruff from 0.17.4 to 0.17.5 (#137)
