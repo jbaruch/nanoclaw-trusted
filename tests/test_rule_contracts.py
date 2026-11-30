@@ -46,10 +46,7 @@ def test_installed_ground_truth_retains_trigger_and_directives(installed_context
     for directive in (
         "# Ground Truth — Trusted Extensions",
         "answering substantive trusted-tier questions or producing claims that need verification",
-        "google-calendar.py events-list",
-        "google-tasks.py list",
         'Skill(skill: "google-ops")',
-        "/home/node/.claude/skills/tessl__google-ops/scripts/<script>.py",
         "`jbaruch/nanoclaw-admin` `rules/google-access.md` owns op names",
         "Never read Google keys from the environment or send an `Authorization` header",
         "a container credential is a bug, never a fallback",

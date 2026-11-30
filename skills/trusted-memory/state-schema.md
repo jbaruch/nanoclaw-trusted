@@ -33,7 +33,7 @@ Mutable JSON object. Per-group, not shared across containers.
 | `schema_version` | `register-session.py` (owner) | All readers gate on this | See Schema versioning below |
 | `sessions.<name>.*` | `register-session.py` (owner) — own session's subtree | All readers may inspect any session | `last_seen` may be stamped by `tessl__heartbeat` for `maintenance` |
 | `session_id` (top-level) | `register-session.py` — interactive bootstrap or scheduled registration | Legacy readers only | Back-compat; last-writer-wins is accepted |
-| `pending_response` | `default` session writes on inbound start; `default` clears on send; `maintenance` heartbeat clears stale entries | All trusted/main sessions | The `pending-response-tracking` rule governs the protocol |
+| `pending_response` | `default` session writes on inbound start; `default` clears on send; `maintenance` heartbeat clears stale entries | All trusted/main sessions | The `pending-response-tracking` rule governs the protocol. On each heartbeat, a non-null value older than the heartbeat window means work was interrupted. Repost the response or send a state-loss notice, then clear the entry. |
 | `seen_email_ids` | `tessl__check-email`, `tessl__heartbeat`, `tessl__morning-brief`, `tessl__nightly` (all `maintenance`) | `tessl__check-email` for de-dup | Append-only within a window |
 | `muted_threads` | `default` session | `default` + `maintenance` | Per-thread mute map |
 
