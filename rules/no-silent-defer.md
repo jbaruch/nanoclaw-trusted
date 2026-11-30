@@ -28,4 +28,6 @@ alwaysApply: true
 
 ## Skip summaries
 
+A deferring or skipping skill must write its skip summary.
+
 Before writing or surfacing a skip summary, read in full with the native Read tool: `/home/node/.claude/skills/tessl__trusted-memory/references/skip-summary-schema.md`. Missing or unreadable reference stops summary processing; notify the owner. Never `@`-import it.
