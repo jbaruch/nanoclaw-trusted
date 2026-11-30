@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.138 — 2026-11-30
+
+- chore(deps): update non-major dependencies (#139)
+
 ## 0.1.137 — 2026-11-30
 
 - Keep trusted tool contracts with their owning skills (#140)
