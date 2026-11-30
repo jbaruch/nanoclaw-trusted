@@ -8,6 +8,11 @@
   "prConcurrentLimit": 5,
   "packageRules": [
     {
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "allowedVersions": "/^3\\.11\\./"
+    },
+    {
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "non-major dependencies"
     }
