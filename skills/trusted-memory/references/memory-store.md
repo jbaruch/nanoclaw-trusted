@@ -19,7 +19,7 @@ Layout, file conventions, and limits for the trusted memory store. Read this whe
   memory/
     daily/YYYY-MM-DD.md                # Cross-group shared entries with [source] tags
     weekly/YYYY-WNN.md                 # Weekly aggregates
-    daily_discoveries.md               # Operational learnings (see daily-discoveries-rule)
+    daily_discoveries.md               # Operational learnings (see the trusted-memory discovery action)
 
 /workspace/group/memory/               # Group-local, not shared
   daily/YYYY-MM-DD.md                  # Full detail for this group only

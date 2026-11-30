@@ -1,6 +1,6 @@
 ---
 name: trusted-memory
-description: Session bootstrap and rolling memory updates for trusted containers. On session start, restores context from the group's permanent memory, runbook, and recent daily and weekly logs. After non-trivial interactions, appends timestamped entries to group-local and cross-group shared daily logs. Use when starting a new session to load previous notes and remember context, or after meaningful conversations to save conversation history, persist session state, or record newly learned owner preferences.
+description: Session bootstrap and rolling memory updates for trusted containers. On session start, restores context from the group's permanent memory, runbook, and recent daily and weekly logs. After non-trivial interactions, appends timestamped entries to group-local and cross-group shared daily logs. Use when starting a new session to load previous notes and remember context, or after meaningful conversations to save conversation history, persist session state, record newly learned owner preferences, or log a new operational discovery.
 ---
 
 # Trusted Memory
@@ -119,3 +119,14 @@ python3 /home/node/.claude/skills/tessl__trusted-memory/scripts/migrate-addresse
 Idempotent: a block already at the current version is left byte-identical. Emits single-line JSON `{"migrated": <bool>, "from": <int|null>, "to": <int>, "path": "..."}`; exit 1 with an actionable stderr diagnostic when the profile is missing/unreadable, carries no block, or carries a stamp the script refuses to rewrite. The version constant, what gets restamped, and what is deliberately NOT added live in the script and `state-schema.md` — do not restate or re-derive them here, and never hand-edit the block's stamp.
 
 On a non-zero exit, report the diagnostic verbatim and stop; the block is unchanged on disk. Finish here.
+
+
+## Step 5 — Record an Operational Discovery
+
+Run the helper as soon as you learn a new operational fact.
+
+```bash
+python3 /home/node/.claude/skills/tessl__trusted-memory/scripts/append-daily-discovery.py --what "<fact>" --context "<how it was learned>" --promote-to "<RUNBOOK.md, typed memory file, or unsure>"
+```
+
+The helper writes to shared daily discoveries. Exit 0 prints one JSON object with `{path, appended, dropped_duplicate, created, timestamp}`. A duplicate is a valid no-op. On exit 1 surface the stderr diagnostic and stop. Exit 2 means invalid usage. Finish here.

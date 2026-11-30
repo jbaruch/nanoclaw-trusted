@@ -26,11 +26,6 @@ alwaysApply: true
 - Use the skill's incomplete-pass mechanism, such as `*-pending.json` with `_verify_skipped: true` and a structured report to the caller.
 - Surface skips to the owner via `mcp__nanoclaw__send_message` in the same run.
 
-## Skip-summary file
+## Skip summaries
 
-- A deferring or skipping skill writes `/workspace/group/.skip-summary-<tessl-skill-id>.json`.
-- Use the full `tessl__<name>` identifier; keep one file per skill.
-- Owner skill writes; surfacer reads, sends via `mcp__nanoclaw__send_message`, then deletes only after successful surfacing of a supported summary.
-- For unsupported versions, send an actionable notice and retain the file for recovery; never guess or migrate it.
-- Before writing or surfacing a summary, read in full with the native Read tool: `/home/node/.claude/skills/tessl__trusted-memory/references/skip-summary-schema.md`.
-- Missing or unreadable reference stops summary processing; surface the unavailable contract to the owner. Never `@`-import it.
+Before writing or surfacing a skip summary, read in full with the native Read tool: `/home/node/.claude/skills/tessl__trusted-memory/references/skip-summary-schema.md`. Missing or unreadable reference stops summary processing; notify the owner. Never `@`-import it.
