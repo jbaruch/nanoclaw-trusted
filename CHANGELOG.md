@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.140 — 2026-11-30
+
+- Upgrade CI to Python 3.15.2 (#142)
+
 ## 0.1.139 — 2026-11-30
 
 - Keep CI on Python 3.11 with patch updates (#141)
