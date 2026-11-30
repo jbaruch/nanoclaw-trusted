@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.136 — 2026-11-30
+
+- chore(deps-dev): bump ruff from 0.17.4 to 0.17.5 (#137)
+
 ## 0.1.135 — 2026-11-18
 
 - chore(deps): make Renovate the only dependency scanner (#135)
