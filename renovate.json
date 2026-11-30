@@ -10,7 +10,7 @@
     {
       "matchManagers": ["github-actions"],
       "matchDepNames": ["python"],
-      "allowedVersions": "/^3\\.11\\./"
+      "allowedVersions": "/^3\\.15\\./"
     },
     {
       "matchUpdateTypes": ["minor", "patch", "digest"],
