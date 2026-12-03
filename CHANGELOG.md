@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.141 — 2026-12-03
+
+- docs(history): describe Telegram chat username after state-030 (#144)
+
 ## 0.1.140 — 2026-11-30
 
 - Upgrade CI to Python 3.15.2 (#142)
