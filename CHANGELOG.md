@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.142 — 2026-12-03
+
+- docs(system-status): describe updated Mini worker limits (#145)
+
 ## 0.1.141 — 2026-12-03
 
 - docs(history): describe Telegram chat username after state-030 (#144)
