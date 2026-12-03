@@ -10,7 +10,7 @@ The runtime mount layout is authoritative. Follow `container-trust-levels` for E
 - Sanitizing Gmail-fetch skills ship in admin, baseline on main only. Trusted non-main has no email-verification path under the loaded boundary.
 - Host script execution and auto-memory are enabled.
 - The host mounts `/workspace/store` writable for main/trusted; mount writability does not authorize reader mutations. See [messages-db-schema.md](messages-db-schema.md#shipped-readers) for the shipped reader contracts.
-- Spawn limits: 1536 MB RAM, 2048 MB memory plus swap. No CPU cap is set by this tier branch.
+- Spawn limits with host patch #1473: the spawn command sets no per-container RAM or memory-plus-swap cap for main or trusted. No CPU cap is set by this tier branch. The VM's memory limit and any separate service caps still apply where configured.
 
 ## Untrusted
 
@@ -18,7 +18,7 @@ The runtime mount layout is authoritative. Follow `container-trust-levels` for E
 - Core and untrusted baseline plugins.
 - Google calls refused as `access_restricted`; no host scripts or auto-memory.
 - Filtered per-chat database mounted read-only when available.
-- Spawn limits: 512 MB RAM, no swap, one CPU, 256 PIDs, immutable root, 64 MB `/tmp` tmpfs.
+- Spawn limits with host patch #1473: 2 GiB RAM per container, no swap, one CPU, 256 PIDs, immutable root, 64 MB `/tmp` tmpfs.
 
 ## Runtime sources
 
