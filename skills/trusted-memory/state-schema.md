@@ -1,6 +1,6 @@
 # trusted-memory state schema
 
-State written by `scripts/register-session.py` per `jbaruch/coding-policy: stateful-artifacts`. Owner skill is `tessl__trusted-memory`. Reader skills — `jbaruch/nanoclaw-admin: tessl__heartbeat` and `jbaruch/nanoclaw-admin: tessl__check-email` — MUST treat any unrecognised shape as "no usable prior state" and let the next owner-skill run rewrite it.
+State written by `scripts/register-session.py` per `jbaruch/coding-policy: stateful-artifacts`. Owner skill is `tessl__trusted-memory`. Readers of `session-state.json`, including `jbaruch/nanoclaw-admin: tessl__heartbeat`, MUST treat any unrecognised shape as "no usable prior state" and let the next owner-skill run rewrite it.
 
 ## Files
 
@@ -37,7 +37,7 @@ Mutable JSON object. Per-group, not shared across containers.
 
 **Other writers on this file** must take `fcntl.LOCK_EX` on `/workspace/group/session-state.json.lock` for the duration of their read-modify-write cycle. This includes the default session when writing or clearing `pending_response` and Admin heartbeat when updating session metadata or clearing a stale response. Without the shared lock, concurrent updates clobber each other.
 
-**Mail state is separate.** Admin mail readers use `email_seen_ids` and `email_state.last_email_checked` in SQLite (`/workspace/store/messages.db` by default). Mail mute handling uses `/workspace/group/email-mute-state.json`, not a `muted_threads` map in this file. Legacy keys may still be preserved by registration without being used by mail readers.
+**Mail state is separate.** `tessl__check-email` does not read `session-state.json`. On containers with `jbaruch/nanoclaw-admin`, see the mail deduplication and cursor contract at `/home/node/.claude/skills/tessl__email-surface/state-schema.md`. Mail mute handling uses `/workspace/group/email-mute-state.json`, not a `muted_threads` map in this file. Legacy keys may still be preserved by registration without being used by mail readers.
 
 ### `/tmp/session_bootstrapped`
 
