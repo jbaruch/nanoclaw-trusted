@@ -1,6 +1,6 @@
 # trusted-memory state schema
 
-State written by `scripts/register-session.py` per `jbaruch/coding-policy: stateful-artifacts`. Owner skill is `tessl__trusted-memory`. Reader skills — `jbaruch/nanoclaw-admin: tessl__heartbeat` and `jbaruch/nanoclaw-admin: tessl__check-email` — MUST treat any unrecognised shape as "no usable prior state" and let the next owner-skill run rewrite it.
+State written by `scripts/register-session.py` per `jbaruch/coding-policy: stateful-artifacts`. Owner skill is `tessl__trusted-memory`. Readers of `session-state.json`, including `jbaruch/nanoclaw-admin: tessl__heartbeat`, MUST treat any unrecognised shape as "no usable prior state" and let the next owner-skill run rewrite it.
 
 ## Files
 
@@ -20,9 +20,7 @@ Mutable JSON object. Per-group, not shared across containers.
     }
   },
   "session_id":       "<top-level mirror of the active session_id, back-compat>",
-  "pending_response": null,
-  "seen_email_ids":   [],
-  "muted_threads":    {}
+  "pending_response": null
 }
 ```
 
@@ -34,12 +32,12 @@ Mutable JSON object. Per-group, not shared across containers.
 | `sessions.<name>.*` | `register-session.py` (owner) — own session's subtree | All readers may inspect any session | `last_seen` may be stamped by `tessl__heartbeat` for `maintenance` |
 | `session_id` (top-level) | `register-session.py` — interactive bootstrap or scheduled registration | Legacy readers only | Back-compat; last-writer-wins is accepted |
 | `pending_response` | `default` session writes on inbound start; `default` clears on send; `maintenance` heartbeat clears stale entries | All trusted/main sessions | The `pending-response-tracking` rule governs the protocol. On each heartbeat, a non-null value older than the heartbeat window means work was interrupted. Repost the response or send a state-loss notice, then clear the entry. |
-| `seen_email_ids` | `tessl__check-email`, `tessl__heartbeat`, `tessl__morning-brief`, `tessl__nightly` (all `maintenance`) | `tessl__check-email` for de-dup | Append-only within a window |
-| `muted_threads` | `default` session | `default` + `maintenance` | Per-thread mute map |
 
 **Back-compat note (legacy migration, ex–`reference_session-state-migration.md`):** the top-level `session_id` field is the pre-`PR jbaruch/nanoclaw#55` shape, when only one session existed per group. It is still written so readers that haven't moved to the per-session subtree continue to work. New readers SHOULD use `sessions.<name>.session_id`. Old single-session files are accepted on read — register-session.py adds the `sessions` subtree without dropping the top-level field, so the migration is in-place and idempotent.
 
-**Other writers on this file** must take `fcntl.LOCK_EX` on `/workspace/group/session-state.json.lock` for the duration of their read-modify-write cycle. Current participants: `jbaruch/nanoclaw-admin: tessl__heartbeat` (writes `last_seen`, clears stale `pending_response`) and `jbaruch/nanoclaw-admin: tessl__check-email` (writes `seen_email_ids`, `pending_response`, `muted_threads`). Without the shared lock, concurrent updates clobber each other.
+**Other writers on this file** must take `fcntl.LOCK_EX` on `/workspace/group/session-state.json.lock` for the duration of their read-modify-write cycle. This includes the default session when writing or clearing `pending_response` and Admin heartbeat when updating session metadata or clearing a stale response. Without the shared lock, concurrent updates clobber each other.
+
+**Mail state is separate.** `tessl__check-email` does not read `session-state.json`. On containers with `jbaruch/nanoclaw-admin`, see the mail deduplication and cursor contract at `/home/node/.claude/skills/tessl__email-surface/state-schema.md`. Mail mute handling uses `/workspace/group/email-mute-state.json`, not a `muted_threads` map in this file. Legacy keys may still be preserved by registration without being used by mail readers.
 
 ### `/tmp/session_bootstrapped`
 
@@ -55,7 +53,7 @@ Claude Code [sets `CLAUDE_CODE_SESSION_ID` for Bash and hook subprocesses](https
 
 `session-state.json` carries `schema_version: 1` at the top level. v1 is the current canonical shape: `schema_version` + `sessions.<name>` subtree + back-compat top-level `session_id`. Files written before this field existed are read-tolerated by `register-session.py` (the owner skill) and silently upgraded to v1 on the next write — owner-skill migration per `jbaruch/coding-policy: stateful-artifacts`.
 
-Reader skills (`jbaruch/nanoclaw-admin: tessl__heartbeat`, `jbaruch/nanoclaw-admin: tessl__check-email`) MUST treat an unknown future version (`schema_version > 1`) as "no usable prior state" and let the next `register-session.py` run perform the upgrade — never migrate from a reader.
+Readers of `session-state.json` MUST treat an unknown future version (`schema_version > 1`) as "no usable prior state" and let the next `register-session.py` run perform the upgrade — never migrate from a reader.
 
 `/tmp/session_bootstrapped` is a single-line plain-text sentinel; it has no envelope shape to version. Nonempty content means bootstrap completed for that resolved current session identity. The file shape is unchanged.
 
