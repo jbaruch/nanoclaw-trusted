@@ -149,14 +149,41 @@ def test_stuck_task_crosses_grace_window(system_status_checks, monkeypatch, caps
     conn.commit()
     conn.close()
 
-    code, out, _ = _run(
-        system_status_checks, monkeypatch, capsys, "--db", str(db), "--now-utc", REF_NOW
-    )
+    monkeypatch.setattr(system_status_checks, "_now_iso", lambda: REF_NOW)
+    args = ("--db", str(db), "--now-utc", REF_NOW)
+    before = _run(system_status_checks, monkeypatch, capsys, *args)
+    code, out, err = before
+    assert code == 0, err
+    assert err == ""
     payload = json.loads(out)
-    assert code == 0
     assert payload["stuck_count"] == 1
-    assert payload["stuck_tasks"][0]["id"] == "task-1"
-    assert any("stuck tasks: 1" in a for a in payload["alerts"])
+    assert payload["alerts"] == ["stuck tasks: 1"]
+    assert payload["stuck_tasks"] == [
+        {"id": "task-1", "prompt_preview": "long prompt text here", "next_run": past}
+    ]
+
+    # NanoClaw Host c9f9f7174b4ddfa7c4ec9bc89f2e6ae4c0d0597b
+    # src/state-migrations/state-031-scheduled-task-model.ts
+    conn = sqlite3.connect(str(db))
+    try:
+        conn.executescript(
+            """
+            -- An existing model override is not proof of exact owner approval.
+            ALTER TABLE scheduled_tasks ADD COLUMN agent_model_approved INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE scheduled_tasks ADD COLUMN agent_model_implicit INTEGER NOT NULL DEFAULT 0;
+            -- Both task writers inherit the current record version on insert.
+            ALTER TABLE scheduled_tasks ADD COLUMN schema_version INTEGER NOT NULL DEFAULT 1;
+            """
+        )
+        assert conn.execute(
+            "SELECT agent_model_approved, agent_model_implicit, schema_version "
+            "FROM scheduled_tasks WHERE id = 'task-1'"
+        ).fetchone() == (0, 0, 1)
+        conn.commit()
+    finally:
+        conn.close()
+
+    assert _run(system_status_checks, monkeypatch, capsys, *args) == before
 
 
 def test_stuck_window_is_anchored_on_the_reference_time(
