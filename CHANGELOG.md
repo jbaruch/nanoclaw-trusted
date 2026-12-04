@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.143 — 2026-12-04
+
+- docs(mail): Update Trusted state references (#146)
+
 ## 0.1.142 — 2026-12-03
 
 - docs(system-status): describe updated Mini worker limits (#145)
