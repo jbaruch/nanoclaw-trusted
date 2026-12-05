@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.145 — 2026-12-05
+
+- fix(google): point OneCLI diagnostics at the host (#148)
+
 ## 0.1.144 — 2026-12-05
 
 - test(system-status): Verify state-031 reader compatibility (#147)
