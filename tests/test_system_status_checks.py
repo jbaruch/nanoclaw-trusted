@@ -11,9 +11,11 @@ testing-standards`:
 """
 
 import json
+import os
 import shlex
 import sqlite3
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -26,7 +28,10 @@ SCRIPT_REL = "skills/system-status/scripts/system-status-checks.py"
 def system_status_checks():
     """Fresh-loaded module under test per call so any shell-state /
     argparse / sys.argv leakage between tests is avoided."""
-    return load_script("system_status_checks_under_test", SCRIPT_REL)
+    # Set this to run the fixtures against a staged script instead of the checkout.
+    artifact = os.environ.get("SYSTEM_STATUS_ARTIFACT_SCRIPT")
+    script = str(Path(artifact).resolve()) if artifact else SCRIPT_REL
+    return load_script("system_status_checks_under_test", script)
 
 
 # Fixed reference time for the recent-failures window (injected via
