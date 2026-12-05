@@ -21,6 +21,18 @@ The `jbaruch/nanoclaw` host orchestrator owns this database and all schema chang
 - Legacy runtime tables: `chats`, `messages`, `scheduled_tasks`, `task_run_logs`, `sessions`, `registered_groups`. [src/db.ts `createSchema`](https://github.com/jbaruch/nanoclaw/blob/ef8cf4d6837427f8924deda83b7af00c215996fc/src/db.ts#L109) initializes them. Its inline upgrades add columns, rebuild `task_run_logs` for cascading deletes, and rebuild `sessions` for the composite key. [`initDatabase`](https://github.com/jbaruch/nanoclaw/blob/ef8cf4d6837427f8924deda83b7af00c215996fc/src/db.ts#L549) calls `createSchema` then `applyStateMigrations`. These legacy tables have no per-record version guarantee.
 - Versioned state tables: `phase_completions` is initialized by [state-009-phase-completions.ts](https://github.com/jbaruch/nanoclaw/blob/ef8cf4d6837427f8924deda83b7af00c215996fc/src/state-migrations/state-009-phase-completions.ts); `tz_state` and `follow_me_tasks` by [state-010-tz-state.ts](https://github.com/jbaruch/nanoclaw/blob/ef8cf4d6837427f8924deda83b7af00c215996fc/src/state-migrations/state-010-tz-state.ts). Subsequent timezone changes are `state-012-tz-state-segments.ts`, `state-013-tz-state-segments-datetime.ts`, and `state-015-tz-state-stale-warning.ts` in that directory. The [migration registry](https://github.com/jbaruch/nanoclaw/blob/ef8cf4d6837427f8924deda83b7af00c215996fc/src/state-migrations/index.ts) is authoritative for ordered upgrades, including later additions to legacy tables. One such addition is `chats.username`: host state migration `state-030` (jbaruch/nanoclaw#1539) adds it without backfill, after the pinned commit above.
 
+## Tested candidate schema (state-031, not deployed)
+
+Host migration [state-031-scheduled-task-model.ts](https://github.com/jbaruch/nanoclaw/blob/c9f9f7174b4ddfa7c4ec9bc89f2e6ae4c0d0597b/src/state-migrations/state-031-scheduled-task-model.ts) at commit `c9f9f7174b4ddfa7c4ec9bc89f2e6ae4c0d0597b` adds three `scheduled_tasks` columns:
+
+| Column | Definition |
+|---|---|
+| `agent_model_approved` | `INTEGER NOT NULL DEFAULT 0` |
+| `agent_model_implicit` | `INTEGER NOT NULL DEFAULT 0` |
+| `schema_version` | `INTEGER NOT NULL DEFAULT 1` |
+
+`test_stuck_task_crosses_grace_window` in `tests/test_system_status_checks.py` applies those additions to a local fixture, verifies the defaults on an existing row, and checks that the reader's exit code, stdout, and stderr are unchanged. This is compatibility evidence only and does not update the Host baseline above.
+
 ## Shipped readers
 
 | Reader | Required tables and fields | Current behavior |
