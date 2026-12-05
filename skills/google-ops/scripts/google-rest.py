@@ -94,7 +94,7 @@ PER_CALL_TIMEOUT_SECONDS = 90.0
 GATEWAY_NOT_INJECTING_HINT = (
     "the OneCLI gateway is not authenticating this request. Check that the spawn "
     "carries HTTPS_PROXY + the mounted CA (src/container-runner.ts), and that the "
-    "Google app is still connected in the vault (`onecli apps list` on the NAS)"
+    "Google app is still connected in the vault (`onecli apps list` on the host)"
 )
 
 TIER_ACCESS_RESTRICTED_HINT = (
