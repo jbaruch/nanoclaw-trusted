@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.144 — 2026-12-05
+
+- test(system-status): Verify state-031 reader compatibility (#147)
+
 ## 0.1.143 — 2026-12-04
 
 - docs(mail): Update Trusted state references (#146)
