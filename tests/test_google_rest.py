@@ -258,7 +258,7 @@ def test_401_raises_gateway_not_injecting(google_rest, google_api):
 
     # Actionable: names the two things an operator must check.
     assert "HTTPS_PROXY" in str(exc.value)
-    assert "onecli apps list" in str(exc.value)
+    assert "`onecli apps list` on the host" in str(exc.value)
     # The upstream detail rides along so the operator sees what Google said.
     assert "Invalid Credentials" in str(exc.value)
 
