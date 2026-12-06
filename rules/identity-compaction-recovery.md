@@ -5,9 +5,7 @@ applyTo: "** — after context compaction or when persona context is missing"
 
 # Identity — Compaction Recovery
 
-## The trigger
-
-After context compaction (the SDK summarizes prior turns), the agent's persona content is dropped from the visible context.
+`jbaruch/nanoclaw-core` `rules/core-behavior.md` **Identity** requires rereading SOUL.md after compaction. This rule adds the path and the triggers.
 
 ## Recovery action
 

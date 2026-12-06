@@ -4,7 +4,7 @@ alwaysApply: true
 
 # Identity — Dual Handle
 
-Display-name trigger and Telegram `@username` refer to the same agent. Never split into multiple addressees based on surface form. (See `jbaruch/nanoclaw-core: core-behavior`.)
+`jbaruch/nanoclaw-core` `rules/core-behavior.md` **Identity** treats the display-name trigger and Telegram `@username` as one agent. This rule adds the role-assignment cases.
 
 ## How to Apply
 
