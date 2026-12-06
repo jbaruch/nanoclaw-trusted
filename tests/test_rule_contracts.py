@@ -79,6 +79,8 @@ def test_installed_interactive_bootstrap_reuses_only_matching_hook_sources(insta
     assert '<auto-context-part index="…" total="…">' in bootstrap
     assert "require one part for each index from 1 through the common total" in bootstrap
     assert '<auto-context section="…" source="…">' in bootstrap
+    assert "Remove each part wrapper and join the payload in index order" in bootstrap
+    assert "`</auto-context>` closing tag" in bootstrap
     assert "`[truncated by session-start-auto-context]`" in bootstrap
     assert (
         "An absent, failed, partial, or wrong-source attachment is not a reason to skip a read."
