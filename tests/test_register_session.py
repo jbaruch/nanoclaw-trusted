@@ -20,6 +20,78 @@ import pytest
 from .conftest import REPO_ROOT, load_script
 
 SCRIPT_REL = "skills/trusted-memory/scripts/register-session.py"
+SKILL_PATH = REPO_ROOT / "skills/trusted-memory/SKILL.md"
+COVERAGE_TOOL = "mcp__nanoclaw_session_start__get_coverage"
+
+
+@pytest.fixture
+def bootstrap_routes():
+    skill = SKILL_PATH.read_text()
+    step = skill.split("## Step 1 — Bootstrap the Session\n", 1)[1].split("\n## Step 2", 1)[0]
+    return step.split("The agent-runner's `session-start-auto-context`", 1)
+
+
+def test_coverage_lookup_is_gated_by_interactive_bootstrap(bootstrap_routes):
+    scheduled, interactive = bootstrap_routes
+    assert COVERAGE_TOOL not in scheduled
+    assert interactive.count(COVERAGE_TOOL) == 1
+    assert (
+        interactive.index("If bootstrap is NOT needed → finish here, silent.")
+        < interactive.index(f"Only if bootstrap IS needed, call `{COVERAGE_TOOL}` once with `{{}}`")
+        < interactive.index("1. Read ")
+        < interactive.index("scripts/register-session.py")
+        < interactive.index("proceed to Step 4")
+    )
+    assert interactive.count("scripts/register-session.py") == 1
+
+
+@pytest.mark.parametrize(
+    "fallback",
+    [
+        pytest.param("tool is unavailable or fails", id="unavailable-or-failed"),
+        pytest.param("receipt is missing, malformed, incomplete", id="invalid-receipt"),
+        pytest.param("has an unknown version", id="unknown-version"),
+        pytest.param("empty (including an unacknowledged handoff)", id="unacknowledged"),
+    ],
+)
+def test_unusable_coverage_preserves_normal_reads(bootstrap_routes, fallback):
+    _, interactive = bootstrap_routes
+    fallback_rule = next(
+        line for line in interactive.splitlines() if line.startswith("Assume no coverage")
+    )
+    assert fallback in fallback_rule
+    assert "Assume no coverage and do the normal reads without retrying" in fallback_rule
+
+
+def test_only_current_tool_result_can_cover_exact_shared_runbook(bootstrap_routes):
+    _, interactive = bootstrap_routes
+    for instruction in (
+        "only after it acknowledges the entire `SessionStart` handoff",
+        "Use only the direct, successful result of that call as a receipt",
+        "`version: 1` and `coveredPaths` as an array of path strings",
+        "Use the structured result when present",
+        "single JSON text payload of that same tool result",
+        "an omitted path means read that file normally, even if another path is listed",
+        "Never infer coverage from hook attachment text, file contents or scope markers",
+    ):
+        assert instruction in interactive
+    assert "<auto-context" not in interactive
+    read_prefixes = tuple(f"{number}. Read " for number in range(1, 7))
+    reads = [line for line in interactive.splitlines() if line.startswith(read_prefixes)]
+    assert [line[:2] for line in reads if "receipt lists that exact path" in line] == ["2."]
+    assert reads[1].startswith("2. Read `/workspace/trusted/RUNBOOK.md`")
+    assert "A group runbook does not cover this read." in reads[1]
+
+
+def test_daily_log_append_after_coverage_lookup_requires_fresh_read(bootstrap_routes):
+    _, interactive = bootstrap_routes
+    daily_read = next(line for line in interactive.splitlines() if line.startswith("3. Read "))
+    assert interactive.index(COVERAGE_TOOL) < interactive.index(daily_read)
+    assert daily_read == (
+        "3. Read the most recent 2 files from `/workspace/group/memory/daily/` in full. "
+        "Even if the receipt lists a selected daily log, read it from disk. "
+        "The path receipt cannot account for an append after the coverage lookup."
+    )
 
 
 def _make_messages_db(path, session_id):
@@ -121,7 +193,7 @@ def test_full_roundtrip_writes_state_and_sentinel(register_session, monkeypatch,
 @pytest.mark.parametrize("stored", [None, "", "previous-session", "scheduled-session"])
 @pytest.mark.parametrize("identity_source", ["CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID", None])
 def test_scheduled_command_registers_without_changing_bootstrap_state(
-    register_session, monkeypatch, capsys, stored, identity_source
+    register_session, monkeypatch, capsys, stored, identity_source, bootstrap_routes
 ):
     """Check both authored prompt routes, then execute their script commands.
 
@@ -162,9 +234,7 @@ def test_scheduled_command_registers_without_changing_bootstrap_state(
     ):
         assert f"- {instruction}" in rule.splitlines()
 
-    skill = (REPO_ROOT / "skills/trusted-memory/SKILL.md").read_text()
-    step = skill.split("## Step 1 — Bootstrap the Session\n", 1)[1].split("\n## Step 2", 1)[0]
-    scheduled, interactive = step.split("The agent-runner's `session-start-auto-context`", 1)
+    scheduled, interactive = bootstrap_routes
     assert (
         "For scheduled-task prompts containing the host marker `[SCHEDULED TASK -`, "
         "skip the sentinel check and reads 1–6. "
