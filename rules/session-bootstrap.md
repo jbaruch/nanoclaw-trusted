@@ -1,6 +1,6 @@
 ---
 alwaysApply: false
-applyTo: "** — at session start, before the user request, including bootstrap sentinel checks"
+applyTo: "** — at session start (on the first interactive turn before answering), for bootstrap sentinel checks, and for scheduled-task registration"
 ---
 
 # Session bootstrap
@@ -8,13 +8,13 @@ applyTo: "** — at session start, before the user request, including bootstrap 
 ## When
 
 - Scheduled-task prompts contain the host marker `[SCHEDULED TASK -`.
-- Interactive sessions bootstrap before the user's request.
+- Interactive sessions bootstrap before answering the first user prompt, after the host's `SessionStart` hook supplies context.
 
 ## Action
 
 - For scheduled-task prompts, the first tool call is the task skill, with no bootstrap reads.
 - After the task skill, invoke `Skill(skill: "tessl__trusted-memory")` Step 1 for registration only.
-- For interactive sessions, invoke `Skill(skill: "tessl__trusted-memory")` Step 1 to load group-shared `trusted/` memory, weekly logs, and `highlights.md`.
+- For interactive sessions, invoke `Skill(skill: "tessl__trusted-memory")` Step 1. It keeps the memory reads and registration that the hook does not replace, and falls back to reading the runbook and today's group log when their content was not injected.
 
 ## Sentinel ownership
 
