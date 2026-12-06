@@ -10,7 +10,7 @@ This skill is an action router — pick the step that matches the read you need 
 
 Scripts mount at `/home/node/.claude/skills/tessl__google-ops/scripts/`. No Google credential lives in this container: the OneCLI gateway injects the `Authorization: Bearer` on the wire and refreshes it. Never send an `Authorization` header or read a Google key from the environment — a credential in the container is a bug, not a fallback.
 
-Each script is a black box per `coding-policy: script-as-black-box` — the endpoint, defaults, query encoding, and output shape live in its top-of-file docstring. `jbaruch/nanoclaw-admin` `rules/google-access.md` is the authority for op names and argument conventions; this skill does not restate them. Argument computation (time windows, timezone math, which tasklist) stays with the caller — it is reasoning, not a fixed transform.
+Each script is a black box per `coding-policy: script-as-black-box` — the endpoint, defaults, query encoding, and output shape live in its top-of-file docstring. Use the read operations and input shapes below. The mounted script docstrings document their complete argument conventions. Argument computation (time windows, timezone math, which tasklist) stays with the caller — it is reasoning, not a fixed transform.
 
 **Read-only.** This skill exposes reads only: calendar `events-list` and tasks `list-tasklists` / `list` / `get`. The task-mutation ops (`patch` / `insert` / `delete`) are admin-tier-only and are not present in this tile's `google-tasks.py` — a trusted agent cannot write to the owner's tasks through this skill.
 
