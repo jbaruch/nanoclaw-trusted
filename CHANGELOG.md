@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.147 — 2026-12-06
+
+- docs(trusted): reuse complete SessionStart file coverage (#151)
+
 ## 0.1.146 — 2026-12-06
 
 - docs(trusted): remove duplicate protocol guidance (#150)
