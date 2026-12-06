@@ -69,6 +69,34 @@ def test_installed_ground_truth_retains_trigger_and_directives(installed_context
         assert directive in startup
 
 
+def test_installed_interactive_bootstrap_reuses_only_matching_hook_sources(installed_context):
+    native, startup = installed_context
+    skill = (native / "skills/tessl__trusted-memory/SKILL.md").read_text()
+    bootstrap = skill.split("## Step 1", 1)[1].split("## Step 2", 1)[0]
+    assert "before answering the first user prompt" in startup
+    assert "`SessionStart` auto-context hook runs on startup or resume" in bootstrap
+    assert "Use only actual hook attachments" in bootstrap
+    assert '<auto-context-part index="…" total="…">' in bootstrap
+    assert "require one part for each index from 1 through the common total" in bootstrap
+    assert '<auto-context section="…" source="…">' in bootstrap
+    assert "Remove each part wrapper and join the payload in index order" in bootstrap
+    assert "`</auto-context>` closing tag" in bootstrap
+    assert "`[truncated by session-start-auto-context]`" in bootstrap
+    assert (
+        "An absent, failed, partial, or wrong-source attachment is not a reason to skip a read."
+        in bootstrap
+    )
+    assert "Read `/workspace/trusted/RUNBOOK.md`" in bootstrap
+    assert "unless a complete `RUNBOOK` block names that exact source" in bootstrap
+    assert "does not replace the trusted runbook read" in bootstrap
+    assert "Select the most recent 2 files from `/workspace/group/memory/daily/`" in bootstrap
+    assert "Read both in full, except skip today's UTC file only if" in bootstrap
+    assert (
+        "a complete `DAILY` block names `/workspace/group/memory/daily/<UTC-today>.md`" in bootstrap
+    )
+    assert "Do not replace the skipped file with an older one" in bootstrap
+
+
 def test_installed_skip_summary_read_gate_and_recovery(installed_context):
     native, startup = installed_context
     path = "/home/node/.claude/skills/tessl__trusted-memory/references/skip-summary-schema.md"

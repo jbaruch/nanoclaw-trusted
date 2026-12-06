@@ -148,15 +148,21 @@ def test_scheduled_command_registers_without_changing_bootstrap_state(
         sentinel.write_text(stored)
 
     rule = (REPO_ROOT / "rules/session-bootstrap.md").read_text()
+    (trigger,) = [line for line in rule.splitlines() if line.startswith("applyTo: ")]
+    assert "at session start" in trigger
+    assert "bootstrap sentinel checks" in trigger
     for instruction in (
         "Scheduled-task prompts contain the host marker `[SCHEDULED TASK -`.",
-        "Interactive sessions bootstrap before the user's request.",
+        "Interactive sessions bootstrap before answering the first user prompt, "
+        "after the host's `SessionStart` hook supplies context.",
         "For scheduled-task prompts, the first tool call is the task skill, "
         "with no bootstrap reads.",
         'After the task skill, invoke `Skill(skill: "tessl__trusted-memory")` '
         "Step 1 for registration only.",
         'For interactive sessions, invoke `Skill(skill: "tessl__trusted-memory")` '
-        "Step 1 to load group-shared `trusted/` memory, weekly logs, and `highlights.md`.",
+        "Step 1. It keeps the memory reads and registration that the hook does not replace, "
+        "and falls back to reading the runbook and today's group log when their content "
+        "was not injected.",
         "The skill owns the sentinel check and the single `register-session.py` call; "
         "scheduled prompts skip the check.",
     ):
@@ -164,7 +170,7 @@ def test_scheduled_command_registers_without_changing_bootstrap_state(
 
     skill = (REPO_ROOT / "skills/trusted-memory/SKILL.md").read_text()
     step = skill.split("## Step 1 — Bootstrap the Session\n", 1)[1].split("\n## Step 2", 1)[0]
-    scheduled, interactive = step.split("The agent-runner's `session-start-auto-context`", 1)
+    scheduled, interactive = step.split("The host's `SessionStart`", 1)
     assert (
         "For scheduled-task prompts containing the host marker `[SCHEDULED TASK -`, "
         "skip the sentinel check and reads 1–6. "
@@ -187,11 +193,13 @@ def test_scheduled_command_registers_without_changing_bootstrap_state(
     assert interactive_command == ["python3", script_root + "register-session.py"]
     assert "If bootstrap is NOT needed → finish here, silent." in interactive
     assert "If bootstrap IS needed → run these reads in order:" in interactive
-    assert [
-        line.split("`")[1]
+    read_steps = [
+        line
         for line in interactive.splitlines()
-        if line.startswith(tuple(f"{number}. Read " for number in range(1, 7)))
-    ] == [
+        if line.startswith(tuple(f"{number}. " for number in range(1, 7)))
+    ]
+    assert all("Read " in line for line in read_steps)
+    assert [line.split("`")[1] for line in read_steps] == [
         "/workspace/trusted/MEMORY.md",
         "/workspace/trusted/RUNBOOK.md",
         "/workspace/group/memory/daily/",
