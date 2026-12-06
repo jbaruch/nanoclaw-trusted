@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.146 — 2026-12-06
+
+- docs(trusted): remove duplicate protocol guidance (#150)
+
 ## 0.1.145 — 2026-12-05
 
 - fix(google): point OneCLI diagnostics at the host (#148)
