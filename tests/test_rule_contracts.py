@@ -76,7 +76,10 @@ def test_installed_interactive_bootstrap_reuses_only_matching_hook_sources(insta
     assert "before answering the first user prompt" in startup
     assert "`SessionStart` auto-context hook runs on startup or resume" in bootstrap
     assert "Use only actual hook attachments" in bootstrap
-    assert "present, nonempty, and not marked as truncated" in bootstrap
+    assert '<auto-context-part index="…" total="…">' in bootstrap
+    assert "require one part for each index from 1 through the common total" in bootstrap
+    assert '<auto-context section="…" source="…">' in bootstrap
+    assert "`[truncated by session-start-auto-context]`" in bootstrap
     assert (
         "An absent, failed, partial, or wrong-source attachment is not a reason to skip a read."
         in bootstrap
