@@ -51,7 +51,6 @@ def test_coverage_lookup_is_gated_by_interactive_bootstrap(bootstrap_routes):
         pytest.param("tool is unavailable or fails", id="unavailable-or-failed"),
         pytest.param("receipt is missing, malformed, incomplete", id="invalid-receipt"),
         pytest.param("has an unknown version", id="unknown-version"),
-        pytest.param("empty (including an unacknowledged handoff)", id="unacknowledged"),
     ],
 )
 def test_unusable_coverage_preserves_normal_reads(bootstrap_routes, fallback):
@@ -71,7 +70,9 @@ def test_only_current_tool_result_can_cover_exact_shared_runbook(bootstrap_route
         "`version: 1` and `coveredPaths` as an array of path strings",
         "Use the structured result when present",
         "single JSON text payload of that same tool result",
-        "an omitted path means read that file normally, even if another path is listed",
+        "An empty list or omitted runbook path gives no runbook coverage",
+        "An absent or invalid daily proof does not invalidate runbook coverage",
+        "A receipt with neither proof (including an unacknowledged handoff) grants no coverage",
         "Never infer coverage from hook attachment text, file contents or scope markers",
     ):
         assert instruction in interactive
@@ -83,15 +84,19 @@ def test_only_current_tool_result_can_cover_exact_shared_runbook(bootstrap_route
     assert "A group runbook does not cover this read." in reads[1]
 
 
-def test_daily_log_append_after_coverage_lookup_requires_fresh_read(bootstrap_routes):
-    _, interactive = bootstrap_routes
+def test_daily_prefix_helper_is_only_for_selected_utc_today_log(bootstrap_routes):
+    scheduled, interactive = bootstrap_routes
+    helper = "scripts/read-bootstrap-daily.py"
     daily_read = next(line for line in interactive.splitlines() if line.startswith("3. Read "))
-    assert interactive.index(COVERAGE_TOOL) < interactive.index(daily_read)
-    assert daily_read == (
-        "3. Read the most recent 2 files from `/workspace/group/memory/daily/` in full. "
-        "Even if the receipt lists a selected daily log, read it from disk. "
-        "The path receipt cannot account for an append after the coverage lookup."
+    assert helper not in scheduled
+    assert (
+        interactive.index(COVERAGE_TOOL)
+        < interactive.index(daily_read)
+        < interactive.index(helper)
+        < interactive.index("4. Read ")
     )
+    assert "Read each in full except the selected UTC-today log, if present." in daily_read
+    assert "Never skip a daily read based on `coveredPaths`." in daily_read
 
 
 def _make_messages_db(path, session_id):

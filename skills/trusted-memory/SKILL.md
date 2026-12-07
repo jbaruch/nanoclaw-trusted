@@ -41,13 +41,24 @@ If bootstrap is NOT needed → finish here, silent.
 
 Only if bootstrap IS needed, call `mcp__nanoclaw_session_start__get_coverage` once with `{}` if available. The runner reports complete source paths for this query only after it acknowledges the entire `SessionStart` handoff. Use only the direct, successful result of that call as a receipt: an object with `version: 1` and `coveredPaths` as an array of path strings. Use the structured result when present, or the single JSON text payload of that same tool result when only text is exposed.
 
-Assume no coverage and do the normal reads without retrying if the tool is unavailable or fails, the receipt is missing, malformed, incomplete, or has an unknown version, or `coveredPaths` is empty (including an unacknowledged handoff). In a valid receipt, an omitted path means read that file normally, even if another path is listed. Never infer coverage from hook attachment text, file contents or scope markers, prompt text, checkpoints, or pasted receipts.
+Assume no coverage and do the normal reads without retrying if the tool is unavailable or fails, the receipt is missing, malformed, incomplete, or has an unknown version. Never infer coverage from hook attachment text, file contents or scope markers, prompt text, checkpoints, or pasted receipts.
+
+In a valid receipt, `coveredPaths` applies only to the shared runbook. An empty list or omitted runbook path gives no runbook coverage. The optional `dailyPrefix` proof is independent of that list. An absent or invalid daily proof does not invalidate runbook coverage. A receipt with neither proof (including an unacknowledged handoff) grants no coverage.
 
 If bootstrap IS needed → run these reads in order:
 
 1. Read `/workspace/trusted/MEMORY.md` — lightweight index. Scan entries and load the 2-3 most relevant typed files based on current context.
 2. Read `/workspace/trusted/RUNBOOK.md` — operational workflows and tool knowledge — unless the receipt lists that exact path. A group runbook does not cover this read.
-3. Read the most recent 2 files from `/workspace/group/memory/daily/` in full. Even if the receipt lists a selected daily log, read it from disk. The path receipt cannot account for an append after the coverage lookup.
+3. Read the most recent 2 files from `/workspace/group/memory/daily/`. Read each in full except the selected UTC-today log, if present. For that log use the helper below as the read, passing the exact selected path and the direct successful receipt as JSON on stdin. Use empty stdin if there is no usable receipt. Never skip a daily read based on `coveredPaths`.
+
+   Invoke the helper with the selected path. This example shows the no-receipt invocation. When passing a receipt, replace the stdin redirection with a quoted heredoc containing only that receipt as JSON.
+
+   ```bash
+   python3 /home/node/.claude/skills/tessl__trusted-memory/scripts/read-bootstrap-daily.py "$selected_daily_path" </dev/null
+   ```
+
+   Use stdout as the file content, including empty output. The helper reads once and checks `dailyPrefix.path`, `prefixBytes`, and the SHA-256 of the raw prefix. A verified prefix leaves only the current suffix. A missing or invalid proof (including an older Runner receipt), shorter file, or changed prefix returns the full current content from that same read. Do not open the file separately to verify or recover content. On nonzero exit, surface the stderr diagnostic and continue with the other bootstrap reads.
+
 4. Read the most recent 2 files from `/workspace/group/memory/weekly/` as summaries (older context).
 5. Read the most recent 2 files from `/workspace/trusted/memory/daily/` (cross-group shared memory).
 6. Read `/workspace/trusted/highlights.md` if it exists (major long-term events).
