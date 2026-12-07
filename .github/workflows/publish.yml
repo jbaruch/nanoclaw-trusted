@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   publish:
-    uses: jbaruch/coding-policy/.github/workflows/publish-plugin.yml@c70c412b1065dda4bdd4b691857df7098a055f7a # main
+    uses: jbaruch/coding-policy/.github/workflows/publish-plugin.yml@464ad35cca946798b5396b1ae7e173e5dc172dea # main
     # Forward only the token the reusable workflow declares (not `inherit`).
     secrets:
       TESSL_TOKEN: ${{ secrets.TESSL_TOKEN }}
