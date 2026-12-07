@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.149 — 2026-12-07
+
+- Read only verified daily-log additions at startup (#153)
+
 ## 0.1.148 — 2026-12-07
 
 - chore(deps): update jbaruch/coding-policy digest to 464ad35 (#152)
