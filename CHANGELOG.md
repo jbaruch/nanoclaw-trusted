@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.148 — 2026-12-07
+
+- chore(deps): update jbaruch/coding-policy digest to 464ad35 (#152)
+
 ## 0.1.147 — 2026-12-06
 
 - docs(trusted): reuse complete SessionStart file coverage (#151)
