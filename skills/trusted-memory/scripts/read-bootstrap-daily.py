@@ -54,7 +54,11 @@ def main(argv: list[str] | None = None) -> int:
     except FileNotFoundError:
         return 0
     except (OSError, ValueError) as exc:
-        print(f"Cannot read bootstrap daily log {args.path!r}: {exc}", file=sys.stderr)
+        print(
+            f"Cannot read bootstrap daily log {args.path!r}: {exc}. "
+            "Check that the selected path is readable.",
+            file=sys.stderr,
+        )
         return 1
 
     try:
@@ -62,7 +66,11 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.buffer.write(uncovered_bytes(args.path, data, receipt_json))
         sys.stdout.buffer.flush()
     except OSError as exc:
-        print(f"Cannot transfer bootstrap daily log {args.path!r}: {exc}", file=sys.stderr)
+        print(
+            f"Cannot transfer bootstrap daily log {args.path!r}: {exc}. "
+            "Check the input and output pipes before retrying.",
+            file=sys.stderr,
+        )
         return 1
     return 0
 
