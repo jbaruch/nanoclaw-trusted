@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.150 — 2026-12-11
+
+- fix(humanize): decide what the reader needs before the style pass (#155)
+
 ## 0.1.149 — 2026-12-07
 
 - Read only verified daily-log additions at startup (#153)
