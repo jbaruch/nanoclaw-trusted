@@ -14,6 +14,7 @@ applyTo: "** — when drafting an email or other prose the operator will send un
 
 ## Required Behavior
 
+- Before writing, decide what the reader needs: what they asked and what they must do or know after reading; the draft leads with that
 - Write the draft, then run `Skill(skill: "tessl__blog-writer")` on it as a humanization pass before posting it to the chat
 - Ask the skill to humanize the existing draft, keeping its format, language, recipient and purpose
 - Post only the humanized draft, never the pre-pass draft
